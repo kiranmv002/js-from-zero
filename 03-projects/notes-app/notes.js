@@ -208,3 +208,56 @@ function render() {
     }).join('')
 }
 
+function formatDate(dateStr) {
+    const now = new Date()
+    const date = new Date(dateStr)
+    const diff = now - date
+    const mins = Math.floor(diff / 60000)
+    const hours = Math.floor(diff / 3600000)
+    const days = Math.floor(diff / 86400000)
+
+    if (mins < 1) return 'just now'
+    if (mins < 60) return `${mins}m ago`
+    if (hours < 24) return `${hours}h ago`
+    return `${days}d ago`
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+}
+
+
+// --- color picker ---
+function renderColorPicker() {
+    const picker = document.getElementById('colorPicker')
+    picker.innerHTML = COLORS.map(c => `
+        <div
+            class="color-option ${c.value === selectedColor ? 'selected' : ''}"
+            style="background:${c.value}"
+            onclick="selectColor('${c.value}')"
+            title="${c.name}"
+        ></div>
+    `).join('')
+}
+
+function selectColor(color) {
+    selectedColor = color
+    renderColorPicker()
+}
+
+
+// --- modal ---
+function openModal() {
+    app.editingId = null
+    selectedColor = COLORS[0].value
+    document.getElementById('modalTitle').textContent = 'new note'
+    document.getElementById('noteTitle').value = ''
+    document.getElementById('noteContent').value = ''
+    document.getElementById('noteCategory').value = 'personal'
+    renderColorPicker()
+    document.getElementById('modalOverlay').classList.add('open')
+    document.getElementById('noteTitle').focus()
+}
