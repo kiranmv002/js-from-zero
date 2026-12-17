@@ -272,6 +272,8 @@ files → `03-projects/notes-app/index.html` `03-projects/notes-app/notes.js`
 - 4 categories — work personal learning ideas
 - pin notes — pinned always show on top
 - search notes in real time
+- filter by category or pinned
+- notes saved in localStorage
 
 ---
 
