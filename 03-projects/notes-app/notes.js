@@ -115,3 +115,96 @@ class NotesApp {
         this.notes = this.notes.filter(n => n.id !== id)
         this.save()
     }
+
+    togglePin(id) {
+        const note = this.notes.find(n => n.id === id)
+        if (note) {
+            note.pinned = !note.pinned
+            this.save()
+        }
+    }
+
+    get filtered() {
+        let result = [...this.notes]
+
+        // pinned first
+        result.sort((a, b) => b.pinned - a.pinned)
+
+        // filter by category
+        if (this.currentFilter === 'pinned') {
+            result = result.filter(n => n.pinned)
+        } else if (this.currentFilter !== 'all') {
+            result = result.filter(n => n.category === this.currentFilter)
+        }
+
+        // filter by search
+        if (this.searchQuery) {
+            const q = this.searchQuery.toLowerCase()
+            result = result.filter(n =>
+                n.title.toLowerCase().includes(q) ||
+                n.content.toLowerCase().includes(q)
+            )
+        }
+
+        return result
+    }
+
+    get stats() {
+        return {
+            total: this.notes.length,
+            pinned: this.notes.filter(n => n.pinned).length
+        }
+    }
+}
+
+
+// --- app instance ---
+const app = new NotesApp()
+let selectedColor = COLORS[0].value
+
+
+// --- render ---
+function render() {
+    const grid = document.getElementById('notesGrid')
+    const notes = app.filtered
+    const stats = app.stats
+
+    document.getElementById('totalCount').textContent = stats.total
+    document.getElementById('pinnedCount').textContent = stats.pinned
+
+    if (notes.length === 0) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">📝</div>
+                <p>${app.searchQuery ? 'no notes match your search' : 'no notes yet — create one!'}</p>
+            </div>
+        `
+        return
+    }
+
+    grid.innerHTML = notes.map(note => {
+        const tag = TAG_COLORS[note.category] || TAG_COLORS.personal
+        const pinIcon = note.pinned ? '📌' : '📍'
+        const date = new Note('', '', '', '')
+        date.updatedAt = note.updatedAt
+
+        return `
+            <div class="note-card ${note.pinned ? 'pinned' : ''}" onclick="openEditModal(${note.id})">
+                <div class="note-color-bar" style="background:${note.color}"></div>
+                <div class="note-header">
+                    <div class="note-title">${escapeHtml(note.title)}</div>
+                    <div class="note-actions" onclick="event.stopPropagation()">
+                        <button class="note-action-btn" onclick="togglePin(${note.id})" title="${note.pinned ? 'unpin' : 'pin'}">${pinIcon}</button>
+                        <button class="note-action-btn delete" onclick="deleteNote(${note.id})" title="delete">✕</button>
+                    </div>
+                </div>
+                <div class="note-body">${escapeHtml(note.content)}</div>
+                <div class="note-footer">
+                    <span class="note-tag" style="background:${tag.bg};color:${tag.color}">${note.category}</span>
+                    <span class="note-date">${formatDate(note.updatedAt)}</span>
+                </div>
+            </div>
+        `
+    }).join('')
+}
+
