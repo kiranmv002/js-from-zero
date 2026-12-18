@@ -304,4 +304,4 @@ files → `03-projects/notes-app/index.html` `03-projects/notes-app/notes.js`
 | day 20 | mini project — notes app         | ✅ done |
 ---
 
-day 20 done. modules make code organized and reusable across files 💪
+day 21 done. modules make code organized and reusable across files 💪
